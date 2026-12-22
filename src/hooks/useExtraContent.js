@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import isEqual from 'deep-equal'
 import useDeepCompareEffect from "use-deep-compare-effect"
 import {
@@ -31,6 +31,9 @@ import {
  * @param {boolean} error - error fetching resource
  * @param {function} useUserLocalStorage
  * @param {object} reference
+ * @param {array|null} glBooks - optional: the gateway-language bibles' books to get GL quotes from, as the
+ *    app has loaded them (parsed USFM objects with chapters, in order of preference), e.g. from the user's
+ *    edit branch. null while the app is still loading them. Leave undefined to load them here (from master).
  */
 const useExtraContent = ({
   verse = 1,
@@ -50,6 +53,7 @@ const useExtraContent = ({
   error,
   onResourceError,
   reference,
+  glBooks,
 }) => {
   const twlListView = (resourceId === 'twl') && (viewMode === 'list')
   const [loadingGlData, setLoadingGlData] = useState(false)
@@ -57,10 +61,23 @@ const useExtraContent = ({
   const [glBibles, setGlBibles] = useState(null)
   const [glLoadedProjectId, setGlLoadedProjectId] = useState(null)
   const [processedItems, setProcessedItems] = useState(null)
+  const useAppGlBooks = glBooks !== undefined
+  // the app's GL books, in the shape loaded here ({ json: { chapters } }), and a count that changes when
+  // the app gives other books (so the effect below compares it, not the whole books)
+  const appGlBiblesRef = useRef({ books: undefined, bibles: null, version: 0 })
+  if (appGlBiblesRef.current.books !== glBooks) {
+    appGlBiblesRef.current = {
+      books: glBooks,
+      bibles: Array.isArray(glBooks) ? glBooks.filter(book => book?.chapters).map(book => ({ json: book })) : null,
+      version: appGlBiblesRef.current.version + 1,
+    }
+  }
+  const appGlBibles = appGlBiblesRef.current.bibles
+  const appGlBiblesVersion = appGlBiblesRef.current.version
 
   useDeepCompareEffect(() => {
     const loadGLBibles = async () => { // load GL bibles in resource manifest
-      if (twlListView) { // we only need to load gl quotes if we are showing list view
+      if (twlListView && !useAppGlBooks) { // we only need to load gl quotes if we are showing list view, and the app doesn't give them
         if (initialized && !loading && !error && !loadingGlData) {
           if (projectId === 'obs') {
             return // TODO: add support for OBS resources because they do not use original language resources
@@ -106,13 +123,14 @@ const useExtraContent = ({
       }
     }
     loadGLBibles().catch(console.error)
-  }, [{initialized, loading, error, loadingGlData, projectId, glBibles, glBiblesList, reference, languageId, owner}])
+  }, [{initialized, loading, error, loadingGlData, projectId, glBibles, glBiblesList, reference, languageId, owner, useAppGlBooks}])
 
   useDeepCompareEffect(() => { // get gl quotes if we have aligned bibles
     if (twlListView) { // we only need to load gl quotes if we are showing list view
-      if (initialized && !loading && !error && !loadingGlData) {
-        if (glBibles && items?.length) {
-          const newItems = addGlQuotesTo(chapter, verse, items, glBibles);
+      const bibles = useAppGlBooks ? appGlBibles : glBibles
+      if (initialized && !loading && !error && (useAppGlBooks || !loadingGlData)) {
+        if (bibles?.length && items?.length) {
+          const newItems = addGlQuotesTo(chapter, verse, items, bibles);
           if (!isEqual(processedItems, newItems)) {
             setProcessedItems(newItems)
           }
@@ -123,7 +141,7 @@ const useExtraContent = ({
         setProcessedItems(null)
       }
     }
-  }, [{initialized, loading, error, loadingGlData, glBibles, items}])
+  }, [{initialized, loading, error, loadingGlData, glBibles: useAppGlBooks ? null : glBibles, items, useAppGlBooks, appGlBiblesVersion, chapter, verse}])
 
   /**
    * persist user state only for twl list view

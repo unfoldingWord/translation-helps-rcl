@@ -33,6 +33,9 @@ import { updateResourceIdIfObs } from '../core/branching'
  * @param {function} useUserLocalStorage
  * @param {number|string} verse
  * @param {string} viewMode - list or markdown view
+ * @param {array|null} glBooks - optional, for the twl list view: the gateway-language bibles' books to get
+ *    GL quotes from, as the app has loaded them (parsed USFM objects with chapters, in order of preference).
+ *    null while the app is still loading them. Leave undefined to have them loaded here from master.
  */
 const useContent = ({
   chapter = 1,
@@ -51,6 +54,7 @@ const useContent = ({
   onResourceError,
   useUserLocalStorage,
   viewMode = 'markdown',
+  glBooks,
 }) => {
   const [initialized, setInitialized] = useState(false)
   const { resourceId: _resourceId } = updateResourceIdIfObs(resourceId, projectId === 'obs');
@@ -138,6 +142,7 @@ const useContent = ({
     items,
     onResourceError,
     reference,
+    glBooks,
   })
 
   return {
