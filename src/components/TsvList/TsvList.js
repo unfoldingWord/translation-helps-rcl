@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import PropTypes from 'prop-types'
 import styled from 'styled-components'
 
@@ -128,6 +128,9 @@ TsvList.propTypes = {
   shouldDisableClick: PropTypes.bool,
   filters: PropTypes.array.isRequired,
   fontSize: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+  /** shown in an Actions column on each row; a function is called with
+   * ({ rowIndex, item }) so each row can get its own buttons */
+  renderedActionButtons: PropTypes.oneOfType([PropTypes.node, PropTypes.func]),
 }
 
 function Row({
@@ -151,6 +154,11 @@ function Row({
 }) {
   const [newQuote, setNewQuote] = useState(null)
   let selected = false
+
+  // forget the locally edited quote when the row's values are changed from outside
+  useEffect(() => {
+    setNewQuote(null)
+  }, [Quote, Occurrence])
 
   if (
     (Quote &&
@@ -230,7 +238,9 @@ function Row({
           borderBottom: '1px solid lightgrey',
         }}
       >
-        {renderedActionButtons}
+        {typeof renderedActionButtons === 'function'
+          ? renderedActionButtons({ rowIndex: rowKey, item: items[rowKey] })
+          : renderedActionButtons}
       </td>}
     </tr>
   )
@@ -249,7 +259,13 @@ function EditableItem({
   SupportReference,
 }) {
   const [inputValue, setInputValue] = useState(null)
-  const value = typeof inputValue == 'string' ? inputValue : item[valueKey]
+  const externalValue = item[valueKey]
+  const value = typeof inputValue == 'string' ? inputValue : externalValue
+
+  // show the new value when it is changed from outside this input
+  useEffect(() => {
+    setInputValue(null)
+  }, [externalValue])
   const selectedQuoteKey = valueKey?.toLowerCase()
 
   return (
