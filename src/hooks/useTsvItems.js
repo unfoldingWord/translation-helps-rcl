@@ -65,7 +65,9 @@ export default function useTsvItems({
           referenceList = parseReferenceToList(_reference)
           const multiVerse = (referenceList?.length > 1) || referenceList?.[0]?.endVerse
           if (multiVerse) {
-            note._referenceRange = `${note.ID}_${_reference}` // save a unique tag for the reference range
+            // save a unique tag for the reference range. TRICKY - rows with the same tag are taken to be one row, and
+            // only one is saved. Rows can have the same ID and reference, so the row's position is needed too
+            note._referenceRange = `${note.ID}_${_reference}_${index}`
           }
         }
 
