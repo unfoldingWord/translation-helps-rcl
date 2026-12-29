@@ -19,6 +19,7 @@ const click = element => act(() => {
 const byLabel = label => document.querySelector(`button[aria-label="${label}"]`)
 
 beforeEach(() => {
+  Element.prototype.scrollTo = () => {} // not in jsdom
   root = document.body.appendChild(document.createElement('div'))
 })
 
@@ -37,6 +38,19 @@ describe('Card', () => {
     expect(document.querySelector('#alert_button_c svg').getAttribute('color')).toEqual('#FBC02D')
     click(byLabel('2 problems'))
     expect(onAlertClick).toHaveBeenCalledTimes(1)
+  })
+
+  it('shows the title in a light tooltip on hover', () => {
+    jest.useFakeTimers()
+    showCard({ alert: true, alertTitle: '2 problems' })
+    act(() => {
+      byLabel('2 problems').dispatchEvent(new MouseEvent('mouseover', { bubbles: true }))
+      jest.advanceTimersByTime(1000)
+    })
+    jest.useRealTimers()
+    const tooltip = document.querySelector('.MuiTooltip-tooltip')
+    expect(tooltip.textContent).toEqual('2 problems')
+    expect(getComputedStyle(tooltip).backgroundColor).toMatch(/^(#fff|rgb\(255, 255, 255\))$/)
   })
 
   it('uses English button text unless labels are given', () => {
