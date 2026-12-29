@@ -2,14 +2,10 @@ import React, { useState } from 'react'
 import { styled } from '@mui/material/styles';
 import PropTypes from 'prop-types'
 import styledComponents from 'styled-components'
-import {
-  Badge,
-  IconButton
-} from '@mui/material'
+import { IconButton } from '@mui/material'
 import CloseIcon from '@mui/icons-material/Close'
 import {
   MoreVert as MoreVertIcon,
-  Announcement as AnnouncementIcon,
   DragIndicator as DragIndicatorIcon,
   ChevronLeft as ChevronLeftIcon,
   ChevronRight as ChevronRightIcon,
@@ -23,9 +19,19 @@ import {
 import Paper from '../Paper'
 import SettingsCard from '../SettingsCard'
 import Scrollable from '../Scrollable'
+import { ValidationWarningButton } from '../ValidationWarning'
 import { Extensible } from '@gwdevs/extensible-rcl'
 
 const PREFIX = 'Card';
+
+// text of the toolbar buttons when the `labels` prop doesn't give it
+const DEFAULT_LABELS = {
+  markdown: 'Markdown',
+  minimize: 'Minimize',
+  preview: 'Preview',
+  save: 'Save',
+  saved: 'Saved',
+}
 
 const classes = {
   title: `${PREFIX}-title`,
@@ -117,6 +123,7 @@ const Navigation = ({
 
 const Card = ({
   alert = false,
+  alertTitle = '',
   cardResourceId,
   children,
   classes: { root, dragIndicator, header, children: childrenClassName } = {
@@ -139,7 +146,9 @@ const Card = ({
   hideMarkdownToggle = false,
   id,
   itemIndex,
+  labels: labels_,
   markdownView,
+  onAlertClick,
   onClose,
   onMenuClose,
   onMinimize,
@@ -159,7 +168,7 @@ const Card = ({
   title = '',
 }) => {
   const [showMenu, setShowMenu] = useState(false)
-
+  const labels = { ...DEFAULT_LABELS, ...labels_ }
 
   let settingsTitle = settingsTitle_
   if (!settingsTitle) {
@@ -171,10 +180,6 @@ const Card = ({
       // Fall back to basic prompt
       settingsTitle = 'Settings'
     }
-  }
-
-  const onAlertClick = () => {
-    console.info('onAlertClick')
   }
 
   const onMenuClick = () => {
@@ -254,23 +259,20 @@ const Card = ({
           <FlexDiv>
             <Extensible onRenderItems={onRenderToolbar}>
               {alert && (
-                <IconButton
-                  aria-label='warning'
+                <ValidationWarningButton
+                  id={`alert_button_${id}`}
+                  key='alert-button'
+                  title={alertTitle}
                   onClick={onAlertClick}
                   className={classes.margin}
-                  key='alert-button'
-                >
-                  <Badge color='secondary' variant='dot'>
-                    <AnnouncementIcon htmlColor='#000' />
-                  </Badge>
-                </IconButton>
+                />
               )}
               {!!onMinimize ? (
                 <IconButton
                   id={`minimize_button_${id}`}
-                  title='Minimize'
+                  title={labels.minimize}
                   key='minimize-button'
-                  aria-label='Minimize'
+                  aria-label={labels.minimize}
                   onClick={() => onMinimize()}
                   className={classes.margin}
                 >
@@ -280,9 +282,9 @@ const Card = ({
               {!hideMarkdownToggle ? (
                 <IconButton
                   id={`markdown_button_${id}`}
-                  title={markdownView ? 'Preview' : 'Markdown'}
+                  title={markdownView ? labels.preview : labels.markdown}
                   key='preview-button'
-                  aria-label={markdownView ? 'Preview' : 'Markdown'}
+                  aria-label={markdownView ? labels.preview : labels.markdown}
                   onClick={() => setMarkdownView(!markdownView)}
                   className={classes.margin}
                 >
@@ -300,8 +302,8 @@ const Card = ({
                   className={classes.margin}
                   key='save-button'
                   onClick={() => onSaveEdit()}
-                  title={saved ? 'Saved' : 'Save'}
-                  aria-label={saved ? 'Saved' : 'Save'}
+                  title={saved ? labels.saved : labels.save}
+                  aria-label={saved ? labels.saved : labels.save}
                   style={{ cursor: saved ? 'none' : 'pointer' }}
                 >
                   {saved ? (
@@ -376,8 +378,20 @@ Card.propTypes = {
   itemIndex: PropTypes.number,
   /** Root ref, used as reference for drag action */
   dragRef: PropTypes.oneOfType([PropTypes.node, PropTypes.object]),
-  /** Show alert icon */
+  /** Show the yellow warning triangle, for problems found in the content */
   alert: PropTypes.bool,
+  /** Tooltip and accessible label of the warning triangle, already translated */
+  alertTitle: PropTypes.string,
+  /** Function fired when the warning triangle is clicked */
+  onAlertClick: PropTypes.func,
+  /** Translated text of the toolbar buttons; English is used for any that are missing */
+  labels: PropTypes.shape({
+    markdown: PropTypes.string,
+    minimize: PropTypes.string,
+    preview: PropTypes.string,
+    save: PropTypes.string,
+    saved: PropTypes.string,
+  }),
   /** Show dragging icon when card is dragged */
   dragging: PropTypes.bool,
   /** Show close (x) icon instead of three dot menu icon */
