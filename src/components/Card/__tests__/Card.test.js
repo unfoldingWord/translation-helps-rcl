@@ -1,0 +1,62 @@
+/** @jest-environment jsdom */
+import React from 'react'
+import ReactDOM from 'react-dom'
+import { act } from 'react-dom/test-utils'
+import Card from '../Card'
+import { ValidationProblemsPopup } from '../../ValidationWarning'
+
+let root
+
+const show = element => act(() => {
+  ReactDOM.render(element, root)
+})
+const showCard = props => show(
+  <Card id='c' title='Title' headers={[]} filters={[]} editable onMinimize={() => {}} {...props}><p>text</p></Card>
+)
+const click = element => act(() => {
+  element.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+})
+const byLabel = label => document.querySelector(`button[aria-label="${label}"]`)
+
+beforeEach(() => {
+  root = document.body.appendChild(document.createElement('div'))
+})
+
+afterEach(() => {
+  ReactDOM.unmountComponentAtNode(root)
+  document.body.innerHTML = ''
+})
+
+describe('Card', () => {
+  it('shows the warning only when alert is set', () => {
+    showCard()
+    expect(document.querySelector('#alert_button_c')).toBeNull()
+
+    const onAlertClick = jest.fn()
+    showCard({ alert: true, alertTitle: '2 problems', onAlertClick })
+    expect(document.querySelector('#alert_button_c svg').getAttribute('color')).toEqual('#FBC02D')
+    click(byLabel('2 problems'))
+    expect(onAlertClick).toHaveBeenCalledTimes(1)
+  })
+
+  it('uses English button text unless labels are given', () => {
+    showCard({ markdownView: true })
+    expect(['Minimize', 'Preview', 'Save'].map(label => !!byLabel(label))).toEqual([true, true, true])
+
+    showCard({ saved: true, labels: { saved: 'Guardado', minimize: undefined } })
+    expect(byLabel('Guardado')).toBeTruthy()
+    expect(byLabel('Markdown')).toBeTruthy()
+  })
+})
+
+describe('ValidationProblemsPopup', () => {
+  it('lists the problems and reports the one clicked', () => {
+    const problems = [{ reference: 'Note 1', message: 'Bad quote' }, { reference: 'Note 2', message: 'Empty', current: true }]
+    const onProblemClick = jest.fn()
+    show(<ValidationProblemsPopup open title='Problems' closeLabel='Close' onClose={() => {}} problems={problems} onProblemClick={onProblemClick} />)
+    expect(document.querySelectorAll('li').length).toEqual(2)
+    expect(document.querySelector('.Mui-selected').textContent).toEqual('EmptyNote 2')
+    click(document.querySelector('.Mui-selected'))
+    expect(onProblemClick).toHaveBeenCalledWith(problems[1])
+  })
+})
