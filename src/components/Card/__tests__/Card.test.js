@@ -72,5 +72,16 @@ describe('ValidationProblemsPopup', () => {
     expect(document.querySelector('.Mui-selected').textContent).toEqual('EmptyNote 2')
     click(document.querySelector('.Mui-selected'))
     expect(onProblemClick).toHaveBeenCalledWith(problems[1])
+    expect(document.querySelector('#validation_problems_action')).toBeNull()
+  })
+
+  it('can have a description and an action', () => {
+    const onAction = jest.fn()
+    const onClose = jest.fn()
+    show(<ValidationProblemsPopup open title='Problems' description='Why' closeLabel='Cancel' onClose={onClose} actionLabel='Continue' onAction={onAction} />)
+    expect(document.querySelector('#validation_problems_description').textContent).toEqual('Why')
+    click(document.querySelector('#validation_problems_action'))
+    expect(onAction).toHaveBeenCalledTimes(1)
+    expect(onClose).not.toHaveBeenCalled()
   })
 })
