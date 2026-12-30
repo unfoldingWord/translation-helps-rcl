@@ -16,7 +16,10 @@
         "prepublishOnly": "rm -rf ./dist && babel ./src --out-dir ./dist -s inline",
         "postpublish": "git tag v$npm_package_version && git push origin v$npm_package_version",
         "pack-next": "yarn version --prerelease --preid=beta --no-git-tag-version && yarn && yarn run prepublishOnly && yarn pack",
-        "bump:beta": "npm version prerelease --preid=beta --no-git-tag-version"
+        "bump:beta": "npm version prerelease --preid=beta --no-git-tag-version",
+        "pack-clean": "find . -maxdepth 1 -type f -name 'translation-helps-rcl-*.tgz' -print -delete",
+        "publish:final": "yarn && yarn run prepublishOnly && yarn publish && yarn run pack-clean",
+        "publish:beta": "yarn && yarn run prepublishOnly && yarn publish --tag beta"
     },
     "files": [
         "dist/*"
