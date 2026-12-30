@@ -29,6 +29,7 @@ const DEFAULT_LABELS = {
   markdown: 'Markdown',
   minimize: 'Minimize',
   preview: 'Preview',
+  remove: 'Remove Resource Card',
   save: 'Save',
   saved: 'Saved',
 }
@@ -326,6 +327,7 @@ const Card = ({
                 setFontSize={setFontSize}
                 markdownView={markdownView}
                 onRemoveCard={onRemoveCard}
+                removeLabel={labels.remove}
                 disableFilters={disableFilters}
                 onShowMarkdown={setMarkdownView}
                 onRenderSettings={onRenderSettings}
@@ -384,11 +386,12 @@ Card.propTypes = {
   alertTitle: PropTypes.string,
   /** Function fired when the warning triangle is clicked */
   onAlertClick: PropTypes.func,
-  /** Translated text of the toolbar buttons; English is used for any that are missing */
+  /** Translated text of the toolbar buttons and of the settings' remove button; English is used for any that are missing */
   labels: PropTypes.shape({
     markdown: PropTypes.string,
     minimize: PropTypes.string,
     preview: PropTypes.string,
+    remove: PropTypes.string,
     save: PropTypes.string,
     saved: PropTypes.string,
   }),

@@ -7,7 +7,7 @@ export { default as SettingsCard } from './SettingsCard'
 export { default as TsvContent } from './TsvContent'
 export { default as DraggableCard } from './DraggableCard'
 export { default as CircularProgress } from './CircularProgress'
-export { ValidationWarningButton, ValidationProblemsPopup } from './ValidationWarning'
+export { TOOLTIP_STYLE, ValidationWarningButton, ValidationProblemsPopup } from './ValidationWarning'
 export {
     MergeBranchButton,
     MergeDialog,
