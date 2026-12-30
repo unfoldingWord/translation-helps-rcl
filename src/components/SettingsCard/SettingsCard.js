@@ -117,6 +117,7 @@ const SettingsCard = ({
   setFontSize,
   markdownView,
   onRemoveCard,
+  removeLabel = 'Remove Resource Card',
   onShowMarkdown,
   disableFilters,
   onRenderSettings,
@@ -226,7 +227,7 @@ const SettingsCard = ({
               <Divider />
               <div className={classes.cardRemovalSection}>
                 <div className={classes.removeText} onClick={onRemoveCard}>
-                  Remove Resource Card
+                  {removeLabel}
                 </div>
               </div>
             </Fragment>
@@ -260,6 +261,8 @@ SettingsCard.propTypes = {
   setFontSize: PropTypes.func.isRequired,
   /** Event handler to Remove Card. (optional - if not defined then remove card is not shown) */
   onRemoveCard: PropTypes.func,
+  /** Translated text of the remove button */
+  removeLabel: PropTypes.string,
   /** current state for markdown toggle */
   markdownView: PropTypes.bool.isRequired,
   /** callback for markdown toggle */

@@ -6,7 +6,7 @@ import WarningIcon from '@mui/icons-material/Warning'
 export const WARNING_COLOR = '#FBC02D'
 
 // same look as the lexicon tooltip in gatewayEdit's quote selector (WordLexiconTooltip)
-const TOOLTIP_STYLE = {
+export const TOOLTIP_STYLE = {
   // TRICKY - Material-UI v4 and MUI v5 tooltips share the global class MuiTooltip-tooltip. The doubled class
   // makes these styles win over the v4 ones whatever the order of their style sheets.
   '&&': {
