@@ -26,6 +26,7 @@ const PREFIX = 'Card';
 
 // text of the toolbar buttons when the `labels` prop doesn't give it
 const DEFAULT_LABELS = {
+  close: 'Close',
   markdown: 'Markdown',
   minimize: 'Minimize',
   preview: 'Preview',
@@ -232,6 +233,17 @@ const Card = ({
       })
   }
 
+  const closeButton = closeable && (
+    <IconButton
+      id='settings_card_close'
+      size='small'
+      title={labels.close}
+      aria-label={labels.close}
+      onClick={onClose}
+    >
+      <CloseIcon />
+    </IconButton>
+  )
   const cardMenuId = id ? `${id}_card_menu` : 'card_menu'
 
   // TODO: In future we might want to add scroll into view support for list view, but for now
@@ -250,13 +262,7 @@ const Card = ({
             {title}
           </div>
         </FlexDiv>
-        {closeable ? (
-          <CloseIcon
-            id='settings_card_close'
-            className={classes.pointerIcon}
-            onClick={onClose}
-          />
-        ) : (
+        {closeable && !onRenderToolbar ? closeButton : (
           <FlexDiv>
             <Extensible onRenderItems={onRenderToolbar}>
               {alert && (
@@ -315,7 +321,7 @@ const Card = ({
                 </IconButton>
               ) : null}
             </Extensible>
-            {showMenu && (
+            {!closeable && showMenu && (
               <SettingsCard
                 title={settingsTitle}
                 open={showMenu}
@@ -335,13 +341,14 @@ const Card = ({
                 getCustomComponent={getCustomComponent}
               />
             )}
-            {!disableSettingsButton && (
+            {!closeable && !disableSettingsButton && (
               <MoreVertIcon
                 id={cardMenuId}
                 className={classes.pointerIcon}
                 onClick={onMenuClick}
               />
             )}
+            {closeButton}
           </FlexDiv>
         )}
       </FlexSpacedDiv>
@@ -388,6 +395,7 @@ Card.propTypes = {
   onAlertClick: PropTypes.func,
   /** Translated text of the toolbar buttons and of the settings' remove button; English is used for any that are missing */
   labels: PropTypes.shape({
+    close: PropTypes.string,
     markdown: PropTypes.string,
     minimize: PropTypes.string,
     preview: PropTypes.string,

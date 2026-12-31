@@ -29,6 +29,33 @@ afterEach(() => {
 })
 
 describe('Card', () => {
+  it('keeps the close action alongside a custom toolbar', () => {
+    const onClose = jest.fn()
+    const onAction = jest.fn()
+    const onRenderToolbar = ({ items }) => [
+      ...items,
+      <button key='custom' aria-label='Custom' onClick={onAction} />,
+    ]
+    showCard({ closeable: true, onClose, onRenderToolbar })
+
+    expect(byLabel('Minimize')).toBeTruthy()
+    expect(document.querySelector('#c_card_menu')).toBeNull()
+    click(byLabel('Custom'))
+    expect(onAction).toHaveBeenCalledTimes(1)
+    expect(onClose).not.toHaveBeenCalled()
+    expect(byLabel('Close')).toBe(document.querySelector('#settings_card_close'))
+    click(byLabel('Close'))
+    expect(onClose).toHaveBeenCalledTimes(1)
+  })
+
+  it('keeps closeable cards without a custom toolbar close-only', () => {
+    showCard({ closeable: true, labels: { close: 'Fermer' } })
+    expect(byLabel('Fermer')).toBe(document.querySelector('#settings_card_close'))
+    expect(byLabel('Fermer').tabIndex).toBe(0)
+    expect(byLabel('Minimize')).toBeNull()
+    expect(document.querySelector('#c_card_menu')).toBeNull()
+  })
+
   it('shows the warning only when alert is set', () => {
     showCard()
     expect(document.querySelector('#alert_button_c')).toBeNull()

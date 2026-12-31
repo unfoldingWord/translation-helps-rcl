@@ -86,6 +86,8 @@ const Component = () => {
 ## Customizing settings card and Card toolbar
 
 The content of the Card toolbar and the Card settings can be customized using the **onRenderSettings** and **onRenderToolbar** props.
+A `closeable` card shows just its close button unless you supply `onRenderToolbar`. In that case, the toolbar appears beside the close button.
+Use `labels.close` to translate the button's accessible name and tooltip.
 
 **Example:**
 
