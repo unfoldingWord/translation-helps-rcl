@@ -3783,10 +3783,10 @@ data-urls@^2.0.0:
     whatwg-mimetype "^2.3.0"
     whatwg-url "^8.0.0"
 
-dcs-branch-merger@1.4.2:
-  version "1.4.2"
-  resolved "https://registry.yarnpkg.com/dcs-branch-merger/-/dcs-branch-merger-1.4.2.tgz#52071c052fa2859c1d335f1109e6324ab9b07b5d"
-  integrity sha512-wUaiAvYBsfQ53KmEt4UYKGnO+1uUM3CNRHezLGtYGfKgNKvDNqO4kVvb0zOk28PY07yLL7FNi0yfk9u4RwGWQA==
+dcs-branch-merger@1.4.3:
+  version "1.4.3"
+  resolved "https://registry.yarnpkg.com/dcs-branch-merger/-/dcs-branch-merger-1.4.3.tgz#18366751cb828bfe1fa57567206f60b325564b37"
+  integrity sha512-HOF5YP2ljwwugVLr4M9l8ceiHpAMfFNo8zivEdi09F34xDGMybSeOSU+tb1W0P6gJT11khK5bpFMsO9Pll7Afw==
   dependencies:
     path "0.12.7"
 
